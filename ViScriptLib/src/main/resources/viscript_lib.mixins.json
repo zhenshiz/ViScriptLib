@@ -9,8 +9,10 @@
   ],
   "client": [
     "EditorWindowAccessor",
+    "EditorWindowGuiScaleMixin",
     "FtbLibraryClientMixin",
     "ItemStackAccessorClientMixin",
+    "MinecraftEditorGuiScaleMixin",
     "OsWindowHintsMixin"
   ],
   "injectors": {

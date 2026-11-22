@@ -15,6 +15,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import org.jetbrains.annotations.Nullable;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -119,7 +120,9 @@ public class StructureSearchBox extends RegistrySearchBox<ResourceKey<Structure>
             return null;
         }
         var holder = getStructureHolder(structure);
-        return holder == null ? null : BuiltInRegistries.STRUCTURE_TYPE.getKey(holder.value().type());
+        if (holder != null) return BuiltInRegistries.STRUCTURE_TYPE.getKey(holder.value().type());
+        var serverData = StructureSearchData.get();
+        return serverData == null ? null : serverData.types().get(structure);
     }
 
     public static String getStructureTypeIdString(@Nullable ResourceKey<Structure> structure) {
@@ -171,10 +174,11 @@ public class StructureSearchBox extends RegistrySearchBox<ResourceKey<Structure>
                 .forEach(searchHandler::acceptResult);
     }
 
-    private static List<ResourceKey<Structure>> getKnownStructureKeys() {
+    private static Collection<ResourceKey<Structure>> getKnownStructureKeys() {
         var registry = getStructureRegistry();
         if (registry == null) {
-            return BUILTIN_STRUCTURE_KEYS;
+            var serverData = StructureSearchData.get();
+            return serverData == null ? BUILTIN_STRUCTURE_KEYS : serverData.types().keySet();
         }
         return registry.holders()
                 .map(Holder.Reference::key)

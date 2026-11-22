@@ -202,10 +202,12 @@ public final class EditorAssetFiles {
     /**
      * 规范化相对资产路径。
      *
-     * <p>该方法会保留目录层级，但会清理非法文件名字符，并拒绝 <code>..</code>。
+     * <p>保留目录层级并按 {@link EditorFileNames#normalizeFileName(String, String)} 的字符规则
+     * 清理路径片段。拒绝 <code>..</code>。
      *
      * @param path 原始相对路径
      * @return 规范化后的相对路径
+     * @throws IllegalArgumentException 路径包含 <code>..</code> 片段
      */
     public static String normalizeRelativePath(String path) {
         var normalized = path == null ? "" : path.trim().replace('\\', '/');
@@ -224,7 +226,7 @@ public final class EditorAssetFiles {
             if (result.length() > 0) {
                 result.append('/');
             }
-            result.append(segment.replaceAll("[^A-Za-z0-9_.-]", "_"));
+            result.append(EditorFileNames.sanitizeFileNameSegment(segment));
         }
         return result.toString();
     }

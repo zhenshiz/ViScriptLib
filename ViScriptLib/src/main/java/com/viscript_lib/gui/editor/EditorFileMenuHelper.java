@@ -4,6 +4,7 @@ import com.lowdragmc.lowdraglib2.editor.ui.menu.FileMenu;
 import com.lowdragmc.lowdraglib2.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib2.gui.util.TreeNode;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.Tuple;
 
 /**
@@ -26,7 +27,8 @@ final class EditorFileMenuHelper {
             Tuple<IGuiTexture, Component> key = null;
             for (var child : menu.peek().getChildren()) {
                 var tuple = child.getKey();
-                if (tuple.getB().equals(Component.translatable(OPEN_MENU_KEY))) {
+                if (tuple.getB().getContents() instanceof TranslatableContents contents
+                        && contents.getKey().equals(OPEN_MENU_KEY)) {
                     key = tuple;
                     break;
                 }
