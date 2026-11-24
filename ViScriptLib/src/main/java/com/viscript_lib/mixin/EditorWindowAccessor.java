@@ -14,12 +14,6 @@ public interface EditorWindowAccessor {
         throw new AssertionError();
     }
 
-    @Accessor("initialScreenScale")
-    int viscript_lib$getInitialScreenScale();
-
-    @Accessor("initialScreenScale")
-    void viscript_lib$setInitialScreenScale(int scale);
-
     @Accessor("windowWidth")
     void viscript_lib$setWindowWidth(float windowWidth);
 
