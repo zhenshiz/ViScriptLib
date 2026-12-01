@@ -9,7 +9,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 import org.jetbrains.annotations.Nullable;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -77,22 +76,19 @@ public class StructureTagSearchBox extends RegistrySearchBox<TagKey<Structure>> 
     }
 
     private static void searchStructureTags(String word, IResultHandler<TagKey<Structure>> searchHandler) {
-        var registry = StructureSearchBox.getStructureRegistry();
-        var tags = new ArrayList<TagKey<Structure>>();
-        if (registry != null) {
-            registry.getTagNames().forEach(tags::add);
-        }
-        if (tags.isEmpty()) {
-            tags.addAll(BUILTIN_STRUCTURE_TAGS);
-        }
-
         var lowerWord = word.toLowerCase(Locale.ROOT);
-        tags.stream()
-                .distinct()
+        getKnownTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.location().toString()))
                 .takeWhile(tag -> !Thread.currentThread().isInterrupted())
                 .filter(tag -> matches(lowerWord, tag.location().toString())
                         || matches(lowerWord, tag.location().toString().replace('_', ' ')))
                 .forEach(searchHandler::acceptResult);
+    }
+
+    private static List<TagKey<Structure>> getKnownTags() {
+        var registry = StructureSearchBox.getStructureRegistry();
+        if (registry != null) return registry.getTagNames().toList();
+        var serverData = StructureSearchData.get();
+        return serverData == null ? BUILTIN_STRUCTURE_TAGS : serverData.tags();
     }
 }

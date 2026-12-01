@@ -1,6 +1,7 @@
 package com.viscript_lib.gui.editor;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /**
  * 规范化编辑器文件名、路径片段和后缀。
@@ -8,6 +9,7 @@ import java.util.Locale;
  * <p>这些方法会剥离路径分隔符，避免文件名输入逃出编辑器约定目录。
  */
 public final class EditorFileNames {
+    private static final Pattern UNSUPPORTED_FILE_CHARACTERS = Pattern.compile("[^\\p{L}\\p{M}\\p{N}_.-]");
 
     /**
      * 返回带前导点号的文件后缀。
@@ -37,6 +39,9 @@ public final class EditorFileNames {
     /**
      * 规范化文件名并补齐目标后缀。
      *
+     * <p>移除目录部分，保留 Unicode 字母、组合标记、数字以及点号、下划线和连字符。
+     * 其余字符替换为下划线。
+     *
      * @param fileName 用户输入的文件名
      * @param suffix 需要补齐的文件后缀
      * @return 安全的文件名
@@ -50,11 +55,15 @@ public final class EditorFileNames {
         if (!suffix.isEmpty() && normalized.toLowerCase(Locale.ROOT).endsWith(suffix.toLowerCase(Locale.ROOT))) {
             normalized = normalized.substring(0, normalized.length() - suffix.length());
         }
-        normalized = normalized.replaceAll("[^A-Za-z0-9_.-]", "_");
+        normalized = sanitizeFileNameSegment(normalized);
         if (normalized.isBlank()) {
             normalized = "test";
         }
         return normalized + suffix;
+    }
+
+    static String sanitizeFileNameSegment(String segment) {
+        return UNSUPPORTED_FILE_CHARACTERS.matcher(segment).replaceAll("_");
     }
 
     /**
