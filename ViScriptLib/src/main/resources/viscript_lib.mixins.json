@@ -10,8 +10,7 @@
   "client": [
     "EditorWindowAccessor",
     "FtbLibraryClientMixin",
-    "ItemStackAccessorClientMixin",
-    "OsWindowHintsMixin"
+    "ItemStackAccessorClientMixin"
   ],
   "injectors": {
     "defaultRequire": 1

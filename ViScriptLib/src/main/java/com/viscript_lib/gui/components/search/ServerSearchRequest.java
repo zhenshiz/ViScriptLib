@@ -1,11 +1,9 @@
 package com.viscript_lib.gui.components.search;
 
 import com.lowdragmc.lowdraglib2.Platform;
-import com.lowdragmc.lowdraglib2.networking.both.PacketRPCPacket;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 import java.util.Comparator;
 import java.util.List;
@@ -29,8 +27,7 @@ public final class ServerSearchRequest {
     boolean send(IntConsumer sendPacket) {
         cancel();
         var client = Platform.getMinecraftClient();
-        var connection = client == null ? null : client.getConnection();
-        if (connection == null || !NetworkRegistry.hasChannel(connection, PacketRPCPacket.ID)) return false;
+        if (client == null || client.getConnection() == null) return false;
 
         int requestId = nextRequestId++;
         PENDING.put(this, requestId);

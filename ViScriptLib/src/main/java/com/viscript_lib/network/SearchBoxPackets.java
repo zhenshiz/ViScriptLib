@@ -1,6 +1,5 @@
 package com.viscript_lib.network;
 
-import com.lowdragmc.lowdraglib2.networking.both.PacketRPCPacket;
 import com.lowdragmc.lowdraglib2.networking.rpc.RPCPacket;
 import com.lowdragmc.lowdraglib2.networking.rpc.RPCPacketDistributor;
 import com.lowdragmc.lowdraglib2.syncdata.rpc.RPCSender;
@@ -17,7 +16,6 @@ import net.minecraft.nbt.Tag;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 /** 回传数据包 JSON 文件列表，并同步服务端加载的结构和结构标签。 */
 @EventBusSubscriber(modid = ViScriptLib.MOD_ID)
@@ -56,8 +54,7 @@ public final class SearchBoxPackets {
      */
     @SubscribeEvent
     public static void syncStructures(OnDatapackSyncEvent event) {
-        var players = event.getRelevantPlayers()
-                .filter(player -> NetworkRegistry.hasChannel(player.connection, PacketRPCPacket.ID)).toList();
+        var players = event.getRelevantPlayers().toList();
         if (players.isEmpty()) return;
 
         var types = new CompoundTag();
