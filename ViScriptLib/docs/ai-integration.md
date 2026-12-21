@@ -2,7 +2,7 @@
 
 VSL 提供编辑器 AI 对话窗口、兼容 OpenAI Chat Completions 与 Anthropic Messages 的 HTTP 客户端、客户端注册表查询，以及服务端知识查询与附属模组扩展协议。玩家发送消息后才请求配置中的模型服务；网络请求在后台执行，工具读取和工程操作回到客户端线程。
 
-附属模组通过 `AiEditorAdapter` 描述编辑器用法、可读数据和允许的领域修改。当前已接入 ViScriptShop、ViScriptRecipe、ViScriptQuests 和 ViScriptNpc 的正式编辑器。没有适配器的编辑器仍可打开对话窗口，提供通用用法问答和注册表查询。
+附属模组通过 `AiEditorAdapter` 描述编辑器用法、可读数据和允许的领域修改。当前已接入 ViScriptShop、ViScriptRecipe 和 ViScriptQuests 的正式编辑器。没有适配器的编辑器仍可打开对话窗口，提供通用用法问答和注册表查询。
 
 ## 编辑器设置
 
@@ -80,13 +80,8 @@ HTTP 错误会展示服务端结构化错误原因并遮盖配置的密钥，不
 | ViScriptShop | 商店、分类、商品 | 商店设置、分类和商品增删改 |
 | ViScriptRecipe | `section=recipes` 配方；`section=types` 实际注册类型的说明、模板与 Schema | 文件设置；按配方 ID 新建、修改、删除；启用状态与 ADD/REPLACE/REMOVE；原版和已安装联动类型的数据 |
 | ViScriptQuests | `section=graph` 节点、常量、端口、连线及变量；`section=catalog` 当前图可用节点 | 主图与小任务子图的节点、数据、位置、连线和变量；整批结果通过原生任务编译器 |
-| ViScriptNpc：NPC 工程 | `section=config` 注册配置分区与 Schema；`section=graph/catalog` 行为树及节点参数 | 已声明的外观、装备、属性等持久化字段；行为树节点、参数、连线和变量；整批通过原生行为校验 |
-| ViScriptNpc：独立行为 | 行为流程图、节点参数与目录 | 行为节点、参数、连线、常量和变量，自动同步可视图与运行定义 |
-| ViScriptNpc：测试场景 | 本地场景文件尺寸 | 本地宽度、长度（4 至 32）；不执行场地、实体或调试操作 |
 
 任务查询与操作的 `graph` 默认为 `root`；进入小任务后使用所属小任务节点的 UUID。目录按图的层级筛选，目标和奖励节点需要在小任务子图查询。节点常量使用读取结果中的准确键名，例如 `option_title`，修改时传其 `value` 的原始 JSON，不传包含 `type/value` 的包装对象。物品任务和奖励的 `item_stack` 指定物品，`item_count` 输入常量指定数量。
-
-NPC 的 `set_data` 使用读取结果的 `section` ID 和 `fields` 部分字段。`npc_ai` 仅开放启用状态，行为通过图操作维护，避免图与运行定义分离。`add_node/set_node` 的 `parameters` 使用目录返回的原始参数类型；连接中的参数需要先断开连线再修改常量。测试场景修改只影响本地文件及其视图，真实测试维度仍由玩家操作和服务端权限校验管理。
 
 ### 配方类型注册的 AI 契约
 
@@ -204,7 +199,6 @@ JAVA_HOME=/path/to/java-21 bash gradlew :ViScriptShop:runClient -PldTest=shop_ai
 ```bash
 JAVA_HOME=/path/to/java-21 bash gradlew :ViScriptRecipe:runClient -PldTest=recipe_ai_adapter -PldTestWindow=1280x800
 JAVA_HOME=/path/to/java-21 bash gradlew :ViScriptQuests:runClient -PldTest=quest_ai_adapter -PldTestWindow=1280x800
-JAVA_HOME=/path/to/java-21 bash gradlew :ViScriptNpc:runClient -PldTest=npc_chat_ai_adapter,npc_action_chat_ai_adapter,npc_scene_chat_ai_adapter -PldTestWindow=1280x800
 ```
 
-这些场景验证实际工具 Schema、读取、修改、领域校验、主编辑器预览、放弃恢复、一次应用、原生撤销重做，以及恢复后的视图。配方还覆盖注册时自定义 AI 契约；任务覆盖小任务子图；NPC 覆盖装备、嵌套配置、范围校验和独立行为。
+这些场景验证实际工具 Schema、读取、修改、领域校验、主编辑器预览、放弃恢复、一次应用、原生撤销重做，以及恢复后的视图。配方还覆盖注册时自定义 AI 契约，任务覆盖小任务子图。
