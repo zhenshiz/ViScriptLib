@@ -8,11 +8,21 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 
+import java.lang.reflect.Method;
+
 @Mod(ViScriptLib.MOD_ID)
 @Mod.EventBusSubscriber(modid = ViScriptLib.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ViScriptLib {
     public static final String MOD_ID = "viscript_lib";
     public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Method alwaysPassMethod;
+    static {
+        Method method = null;
+        try {
+            method = ViScriptLib.class.getMethod("alwaysPass", Object.class);
+        } catch (Exception ignored) {}
+        alwaysPassMethod = method;
+    }
 
     public ViScriptLib() {
         var modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -31,4 +41,6 @@ public class ViScriptLib {
     public static boolean isJECharactersLoaded() {
         return Platform.isModLoaded("jecharacters");
     }
+
+    public static boolean alwaysPass(Object ignored) {return true;}
 }
