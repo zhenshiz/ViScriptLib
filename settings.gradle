@@ -20,3 +20,5 @@ include(':VSSMarket')
 include(':ViScriptRecipe')
 include(':ViScriptTeam')
 include(':ViScriptQuest')
+
+include(':fly')

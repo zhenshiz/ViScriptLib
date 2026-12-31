@@ -22,7 +22,6 @@ public final class ViScriptLibAccessors {
         AccessorRegistries.registerAccessor(CustomDirectAccessor.builder(ViScriptItemStack.class)
                 .codec(ViScriptItemStack.CODEC)
                 .streamCodec(ViScriptItemStack.STREAM_CODEC)
-                .codecMark()
                 .build(), 0);
     }
 }
