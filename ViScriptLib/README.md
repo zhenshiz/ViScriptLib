@@ -117,6 +117,22 @@ public static void registerCompat(RegisterAccessorEvent event) {
 
 VSL 会在 LDLib2 `AccessorRegistries.init()` 之后、`RPCPacketDistributor.init()` 之前扫描并调用这些静态方法。
 
+## 持久化与网络传输
+
+在 LDLib2 2.2.53 下，数据类可以按用途选择以下接口。普通数据类继续使用 `IPersistedSerializable`。这些接口不改变长期托管字段的脏检查。
+
+| 接口 | 行为 | 使用场景 |
+| --- | --- | --- |
+| `ISkipDefaultedSerialize` | 写 NBT 前省略等于默认值的字段，仍由 LDLib2 读取 | 配方等允许省略默认值的存档 |
+| `IUntrackedStream` | 通过 `createUntrackedRef` 按原字段顺序完整传输 | 需要保留现有网络包格式的商店、市场 |
+| `ISkipDefaultedStream` | 在流开头写位图，仅传输必传字段和变化的字段 | 收发两端同时升级的新协议 |
+
+NBT 接口与网络接口可以组合使用。通过对象的 `serializeNBT`、`writeToBuff`、`readFromBuff` 或 `PersistedParser.createCodec`、`createStreamCodec` 调用。直接调用 `PersistedParser.serializeNBT`、`writeBuff`、`readBuff` 会绕开对象的入口。
+
+两个省略默认值的接口共享按运行时类型缓存的默认实例字段。缺少公开无参构造时，可覆写 `getDefaultInstance()`，每次返回独立实例。返回 `null` 会保留全部字段。NBT 中显式的 `@SkipPersistedValue` 优先，`@DontSkipPersisted` 只关闭默认值比较。
+
+**位图格式与原格式不兼容。** 收发双方须约定相同的字段、持久化键、默认值和注解。随机 ID、依赖本地配置的初始值等必须标注 `@DontSkipStream`。位图按父类到子类排列，同层按持久化键和字段名排序，每八个可省略字段占一字节。嵌套类型改用位图也会改变外层网络包。
+
 ## 物品比较
 
 `ItemUtil` 默认使用原版一致的完整组件比较：

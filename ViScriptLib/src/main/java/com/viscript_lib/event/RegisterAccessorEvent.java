@@ -19,11 +19,24 @@ public class RegisterAccessorEvent {
      * 注册普通可持久化数据类的直接访问器。
      */
     public <T> void register(Class<T> type, Supplier<T> factory) {
-        AccessorRegistries.registerAccessor(CustomDirectAccessor.builder(type)
+        register(type, factory, true);
+    }
+
+    /**
+     * 注册普通可持久化数据类，并按需启用变化标记。
+     *
+     * <p>默认启用 {@code codecMark}，让托管字段能发现同一实例内部的变化。
+     * 关闭后只通过 {@link Object#equals(Object)} 比较，适用于不可变值或仅整值替换的类型。
+     * 一次性流式读写可实现 {@link com.viscript_lib.syncdata.IUntrackedStream}。
+     */
+    public <T> void register(Class<T> type, Supplier<T> factory, boolean codecMark) {
+        var builder = CustomDirectAccessor.builder(type)
                 .codec(PersistedParser.createCodec(factory))
-                .streamCodec(PersistedParser.createStreamCodec(factory))
-                .codecMark()
-                .build(), 0);
+                .streamCodec(PersistedParser.createStreamCodec(factory));
+        if (codecMark) {
+            builder.codecMark();
+        }
+        AccessorRegistries.registerAccessor(builder.build(), 0);
     }
 
     /**

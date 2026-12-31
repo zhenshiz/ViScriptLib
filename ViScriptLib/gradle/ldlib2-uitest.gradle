@@ -3,6 +3,7 @@ def ldTestEnabled = providers.gradleProperty('ldTest').isPresent()
 def ldTestReportDir = layout.buildDirectory.dir('ldlib2-uitest').get().asFile
 
 if (ldTestEnabled) {
+    sourceSets.main.java.srcDir 'src/uiTest/java'
     neoForge.runs.matching { it.name == 'client' }.configureEach { run ->
         run.gameDirectory.set(layout.buildDirectory.dir('ldlib2-uitest/game'))
         run.systemProperty 'ldlib2.uitest.run', project.property('ldTest')

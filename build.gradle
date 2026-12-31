@@ -86,8 +86,9 @@ subprojects {
                     url "https://cursemaven.com"
                 }
             }
-            // FTB 的 CurseForge 文件坐标只由 CurseMaven 提供，禁止向 NeoForge 等仓库探测。
+            // 这些 CurseForge 文件只由 CurseMaven 提供，避免向其他仓库探测。
             filter {
+                includeModule "curse.maven", "spark-361579"
                 includeModule "curse.maven", "ftb-quests-forge-289412"
                 includeModule "curse.maven", "ftb-library-forge-404465"
                 includeModule "curse.maven", "ftb-teams-forge-404468"
@@ -172,6 +173,9 @@ subprojects {
         }
 
         dependencies {
+            // spark 仅供开发环境性能采样，不随模组发布。
+            modDevRuntimeDependencies "curse.maven:spark-361579:${spark_file}"
+
             // LDLib2
             implementation("com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version}:${ldlib2_version}:all")
 

@@ -38,6 +38,19 @@ Gradle 会先构建本地 VSL，再将生成的 JAR 嵌入附属模组。该配�
 
 运行./gradlew cleanLibs 以清理所有子项目的构建产物文件夹。
 
+### 用 spark 做性能测试
+
+各子项目的开发客户端和服务端都加载 [spark 1.10.124](https://www.curseforge.com/minecraft/mc-mods/spark/files/6225208)。版本由根目录 `gradle.properties` 中的 `spark_file` 指定，发布包不会携带 spark。
+
+例如，运行 `sh gradlew :ViScriptShop:runClient` 并进入测试世界。在有权限的世界中执行以下命令，开始采样后重复开店、购买等操作，再执行停止命令。
+
+```mcfunction
+/spark profiler start
+/spark profiler stop --save-to-file
+```
+
+使用 `/spark` 观察服务端主线程，包括单人世界的集成服务端。测客户端时将两条命令的前缀都换成 `/sparkc`。`--save-to-file` 将采样保存在对应运行目录的 `config/spark/` 下，具体路径见游戏提示。更多选项见 [spark 命令文档](https://spark.lucko.me/docs/Command-Usage)。
+
 ### 发布至 CurseForge
 
 在根目录 `publish.env` 或环境变量中设置 `CURSEFORGE_TOKEN`，项目 ID 使用各子项目的 `publish_curseforge_project_id`。VSL 可以单独试运行和发布：

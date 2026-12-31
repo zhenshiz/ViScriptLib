@@ -31,7 +31,8 @@ public final class ViScriptLibAccessors {
         AccessorRegistries.registerAccessor(CustomDirectAccessor.builder(ViScriptItemStack.class)
                 .codec(ViScriptItemStack.CODEC)
                 .streamCodec(ViScriptItemStack.STREAM_CODEC)
-                .codecMark()
+                // ViScriptItemStack 只通过替换实例修改内容，本身不会原地改变。
+                // 直接访问器已经足够，避免每次只读快照都重新编码物品组件。
                 .build(), 0);
     }
 }
